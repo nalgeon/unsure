@@ -1,6 +1,6 @@
 # unsure: Probabilistic data structures in Go
 
-Probabilistic data structures give you approximate answers to questions about the data they handle. Does the set contain a certain item? How many unique items are in the collection? Which items appear most often? Unlike regular data structures, the answers might not be exact, and you can choose the acceptable error rate.
+Probabilistic data structures give you approximate answers to questions about the data they handle. Does the set contain a certain item? How many unique items are in the collection? Which items appear most often? Unlike regular data structures, the answers might not be exact, but in return, you can save a lot of memory.
 
 The `unsure` module implements probabilistic data structures in Go. It's **simple** (the core logic for each data structure is 100–300 LOC), **fast** (often several times faster than other implementations), and has **no dependencies** except for the standard library.
 

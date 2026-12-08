@@ -47,10 +47,10 @@ The filter is an array of _b_-bit fingerprints (for example, b = 8 for `uint8`).
 item ──►│ hash │──► h ─────────┤
         └──────┘               └──► i0, i1, i2
 
-           i0          i1          i2
-┌───┬───┬──▼──┬───┬───┬──▼──┬───┬──▼──┬───┐
-│   │   │ F0  │   │   │ F1  │   │ F2  │   │   F0 ^ F1 ^ F2 == f
-└───┴───┴─────┴───┴───┴─────┴───┴─────┴───┘
+          i0           i1      i2
+┌───┬───┬─▼──┬───┬───┬─▼──┬───┬─▼──┬───┐
+│   │   │ F0 │   │   │ F1 │   │ F2 │   │   F0 ^ F1 ^ F2 == f
+└───┴───┴────┴───┴───┴────┴───┴────┴───┘
 ```
 
 To check an item, you compute h, look up its three cells, and compare their XOR with f. For an item in the set, they always match. For any other item, the XOR is a random b-bit value, which matches f with probability 2^-b.
@@ -65,7 +65,7 @@ Compared to [FastFilter/xorfilter](https://github.com/FastFilter/xorfilter) (bin
 
 8-bit fingerprints (false positive rate 0.39%):
 
-| Operation        | Items |  unsure | xorfilter |  bloom |
+| Operation        | Items |    fuse | xorfilter |  bloom |
 | ---------------- | ----: | ------: | --------: | -----: |
 | Build (per item) |   10K |      23 |        25 | **13** |
 |                  |    1M |      30 |        31 | **12** |
@@ -78,7 +78,7 @@ Compared to [FastFilter/xorfilter](https://github.com/FastFilter/xorfilter) (bin
 
 16-bit fingerprints (false positive rate 0.0015%):
 
-| Operation        | Items |  unsure | xorfilter |  bloom |
+| Operation        | Items |    fuse | xorfilter |  bloom |
 | ---------------- | ----: | ------: | --------: | -----: |
 | Build (per item) |   10K |      24 |        25 | **19** |
 |                  |    1M |      30 |        32 | **19** |
@@ -91,14 +91,14 @@ Compared to [FastFilter/xorfilter](https://github.com/FastFilter/xorfilter) (bin
 
 Memory, bits per item (lower is better):
 
-| Items | Fingerprint |    unsure | xorfilter | bloom |
+| Items | Fingerprint |      fuse | xorfilter | bloom |
 | ----: | ----------- | --------: | --------: | ----: |
 |    1K | 8-bit       | **11.26** | **11.26** | 12.29 |
 |  100K | 8-bit       |  **9.50** |  **9.50** | 12.45 |
 |   10M | 8-bit       |  **9.02** |  **9.02** | 12.10 |
 |   10M | 16-bit      | **18.04** | **18.04** | 27.99 |
 
-Overall, _unsure_ is the same size as _xorfilter_ (same layout), with 22–25% faster checks (8–13% for 50M items, where memory access dominates) and 4–6% faster builds. Compared to the Bloom filter, it uses 24–36% less memory (8% for 1K items), with checks as fast or faster, but up to 2.5× slower builds.
+Overall, _fuse_ is the same size as _xorfilter_ (same layout), with 22–25% faster checks (8–13% for 50M items, where memory access dominates) and 4–6% faster builds. Compared to the Bloom filter, it uses 24–36% less memory (8% for 1K items), with checks as fast or faster, but up to 2.5× slower builds.
 
 To reproduce, run `make fuse-bench-full` and `make fuse-size` from the repository root.
 
